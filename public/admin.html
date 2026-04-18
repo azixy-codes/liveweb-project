@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>WebLive — Admin</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="admin-wrap">
+    <div class="admin-card">
+      <div class="admin-header">
+        <h1>🔒 Espace administrateur</h1>
+        <a href="/app.html" class="back-link">← Retour</a>
+      </div>
+      <p class="admin-sub">Envoi de notifications push à tous les utilisateurs connectés.</p>
+
+      <form class="notif-form" id="notifForm">
+        <select id="notifLevel">
+          <option value="info">Info</option>
+          <option value="warning">Warning</option>
+          <option value="critical">Critical</option>
+        </select>
+        <input id="notifMessage" placeholder="Message de notification..." autocomplete="off" />
+        <button type="submit">Envoyer</button>
+      </form>
+      <div id="adminStatus" class="admin-status"></div>
+
+      <h3 class="admin-section-title">Historique récent</h3>
+      <div id="notifList"></div>
+    </div>
+  </div>
+
+  <script>
+    // Vérifie qu'un pseudo est présent, sinon redirige vers login
+    fetch('/api/me').then(r => { if (!r.ok) location.href = '/'; });
+
+    const list = document.getElementById('notifList');
+    const statusEl = document.getElementById('adminStatus');
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function formatTime(ts) {
+      return new Date(ts).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    }
+    function prepend(n) {
+      const div = document.createElement('div');
+      div.className = 'notif ' + n.level;
+      div.innerHTML = `
+        <span class="level">${n.level}</span>
+        <span class="time">${formatTime(n.created_at)}</span>
+        ${escapeHtml(n.message)}
+      `;
+      list.insertBefore(div, list.firstChild);
+    }
+
+    // Charge historique
+    fetch('/api/notifications').then(r => r.json()).then(notifs => notifs.forEach(prepend));
+
+    // Formulaire d'envoi
+    document.getElementById('notifForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const level = document.getElementById('notifLevel').value;
+      const message = document.getElementById('notifMessage').value.trim();
+      if (!message) return;
+      const res = await fetch('/api/notifications', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ level, message })
+      });
+      if (res.ok) {
+        const n = await res.json();
+        prepend(n);
+        document.getElementById('notifMessage').value = '';
+        statusEl.textContent = '✔ Notification envoyée';
+        statusEl.className = 'admin-status ok';
+        setTimeout(() => statusEl.textContent = '', 2000);
+      } else {
+        statusEl.textContent = '✖ Erreur lors de l\'envoi';
+        statusEl.className = 'admin-status err';
+      }
+    });
+  </script>
+</body>
+</html>

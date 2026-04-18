@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>WebLive — Connexion</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="login-wrap">
+    <form class="login-card" id="loginForm">
+      <h1>WebLive</h1>
+      <p>Plateforme collaborative en temps réel</p>
+      <input id="pseudo" type="text" placeholder="Ton pseudo" autocomplete="off" required />
+      <button type="submit">Se connecter</button>
+      <div class="error" id="error"></div>
+    </form>
+  </div>
+
+  <script>
+    // Si déjà connecté, rediriger
+    fetch('/api/me').then(r => { if (r.ok) location.href = '/app.html'; });
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pseudo = document.getElementById('pseudo').value.trim();
+      const errBox = document.getElementById('error');
+      errBox.textContent = '';
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pseudo })
+      });
+      const data = await res.json();
+      if (!res.ok) { errBox.textContent = data.error || 'Erreur'; return; }
+      location.href = '/app.html';
+    });
+  </script>
+</body>
+</html>

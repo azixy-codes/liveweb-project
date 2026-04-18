@@ -1,0 +1,15 @@
+{
+  "name": "weblive",
+  "version": "1.0.0",
+  "description": "Plateforme collaborative en temps réel (chat, dashboard, notifs, WebRTC, scores)",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node --experimental-sqlite server/index.js",
+    "dev": "node --experimental-sqlite --watch server/index.js"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "express": "^4.21.0",
+    "ws": "^8.18.0"
+  }
+}

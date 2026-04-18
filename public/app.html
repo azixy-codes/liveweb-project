@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>WebLive</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <div class="app">
+    <header class="header">
+      <h1>WebLive</h1>
+      <div>
+        <span class="me" id="meLabel"></span>
+        <button id="logoutBtn">Déconnexion</button>
+      </div>
+    </header>
+
+    <aside class="sidebar">
+      <nav>
+        <button data-tab="chat" class="active">💬 Chat</button>
+        <button data-tab="dashboard">📊 Dashboard</button>
+        <button data-tab="notifications">🔔 Notifications</button>
+        <button data-tab="scores">🏆 Scores</button>
+        <button data-tab="video">🎥 Visio</button>
+      </nav>
+      <h3>En ligne</h3>
+      <ul class="online-list" id="onlineList"></ul>
+    </aside>
+
+    <main class="main">
+      <!-- CHAT -->
+      <section class="section active" id="tab-chat">
+        <div class="chat-wrap">
+          <div class="chat-messages" id="chatMessages"></div>
+          <form class="chat-input" id="chatForm">
+            <input id="chatInput" placeholder="Ton message..." autocomplete="off" maxlength="500" />
+            <button type="submit">Envoyer</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- DASHBOARD -->
+      <section class="section" id="tab-dashboard">
+        <div class="dashboard-grid">
+          <div class="card">
+            <h3>CPU</h3>
+            <div class="metric" id="cpuMetric">--%</div>
+          </div>
+          <div class="card">
+            <h3>RAM</h3>
+            <div class="metric" id="ramMetric">--%</div>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="chart" height="100"></canvas>
+        </div>
+      </section>
+
+      <!-- NOTIFICATIONS -->
+      <section class="section" id="tab-notifications">
+        <div id="notifList"></div>
+      </section>
+
+      <!-- SCORES -->
+      <section class="section" id="tab-scores">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Pseudo</th>
+              <th>Messages</th>
+              <th>Alertes reçues</th>
+              <th>Sessions vidéo</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody id="scoresBody"></tbody>
+        </table>
+      </section>
+
+      <!-- VIDEO -->
+      <section class="section" id="tab-video">
+        <div class="rtc-wrap">
+          <div class="rtc-videos">
+            <video id="localVideo" autoplay muted playsinline></video>
+            <video id="remoteVideo" autoplay playsinline></video>
+          </div>
+          <div class="rtc-side">
+            <div class="rtc-status" id="rtcStatus">Non connecté</div>
+            <div class="rtc-controls">
+              <button id="rtcJoin">Rejoindre</button>
+              <button id="rtcShare">Partage écran</button>
+              <button id="rtcLeave" class="danger">Quitter</button>
+            </div>
+            <div class="rtc-chat" id="rtcChat"></div>
+            <form class="rtc-input" id="rtcChatForm">
+              <input id="rtcChatInput" placeholder="Message..." maxlength="500" />
+              <button type="submit">Envoyer</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script src="/js/chat.js"></script>
+  <script src="/js/dashboard.js"></script>
+  <script src="/js/notifications.js"></script>
+  <script src="/js/scores.js"></script>
+  <script src="/js/video.js"></script>
+</body>
+</html>
